@@ -36,6 +36,7 @@ const TRANSLATIONS = {
     'lang-toggle':   '🌐 English',
     'settings-toggle': '⚙️ الإعدادات',
     'settings-close': '❌ إغلاق الإعدادات',
+    'back-btn':      '↩️ رجوع',
     'created-by':    'صُنع بواسطة',
     'tab-hand':      'اليد 🤟',
     'tab-colors':    'الألوان 🎨',
@@ -86,6 +87,7 @@ const TRANSLATIONS = {
     'lang-toggle':   '🌐 عربي',
     'settings-toggle': '⚙️ Settings',
     'settings-close': '❌ Close Settings',
+    'back-btn':      '↩️ Back',
     'created-by':    'Created by',
     'tab-hand':      'Hand 🤟',
     'tab-colors':    'Colors 🎨',
@@ -119,8 +121,9 @@ const t = (key) => TRANSLATIONS[currentLang][key] || key;
 // ============================================================
 const paneElement = document.getElementById('pane');
 const settingsBtn = document.getElementById('settings-toggle');
+const backBtn = document.getElementById('back-btn');
 
-// 🔴 التعديل هنا: جعلناها false لكي تكون مغلقة افتراضياً
+// حالة الإعدادات (مغلقة افتراضياً)
 let isSettingsOpen = false;
 
 if (paneElement) paneElement.classList.add('hidden');
@@ -135,12 +138,23 @@ function updateSettingsButton() {
     if (paneElement) paneElement.classList.add('hidden');
   }
 }
-updateSettingsButton(); // تحديث الحالة عند البدء
+updateSettingsButton();
 
 if (settingsBtn) {
   settingsBtn.addEventListener('click', () => {
     isSettingsOpen = !isSettingsOpen;
     updateSettingsButton();
+  });
+}
+
+// زر الرجوع
+if (backBtn) {
+  backBtn.addEventListener('click', () => {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.href = 'https://alostoura-official.github.io/';
+    }
   });
 }
 
@@ -250,7 +264,7 @@ const setMaterials = () => {
 }
 
 // ============================================================
-// دالة مساعدة للحركة (مع الزر النشط)
+// دالة مساعدة للحركة
 // ============================================================
 function animatePose(config, buttonId) {
   document.querySelectorAll('.poses button').forEach(b => b.classList.remove('active'))
@@ -559,7 +573,7 @@ function applyLanguage(lang) {
     'raised-hand', 'raised-finger', 'rock-on', 'peace', 'hang-loose', 'fu', 'vulcan-salute',
     'thumbs-up', 'thumbs-down', 'ok-sign', 'pointing', 'fist', 'open-palm', 'call-me', 'three-fingers',
     'i-love-you', 'crossed-fingers', 'pinch', 'point-up', 'italian', 'finger-heart',
-    'screenshot', 'lang-toggle'
+    'screenshot', 'lang-toggle', 'back-btn'
   ]
   ids.forEach(id => {
     const el = document.getElementById(id)
