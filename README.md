@@ -122,27 +122,16 @@ npm run preview
 ## 📁 هيكل المشروع
 
 ```text
-📂 and-pose-simulator
+📂 hand-pose-simulator
 ├── 📂 .github
 │   └── 📂 workflows
 │       └── 📄 deploy.yml
-├── 📂 hand-pose-simulator-main
-│   ├── 📂 .github
-│   │   └── 📂 workflows
-│   │       └── 📄 deploy.yml
-│   ├── 📂 public
-│   │   ├── 🖼️ 3.jpg
-│   │   ├── 📄 hand.glb
-│   │   ├── 🖼️ og.jpg
-│   │   └── 🖼️ twitter.jpg
-│   ├── 📄 .gitignore
-│   ├── 🌐 index.html
-│   ├── ⚙️ main.js
-│   ├── 🗃️ package.json
-│   ├── 🗃️ package-lock.json
-│   ├── 📖 README.md
-│   ├── 🎨 style.css
-│   └── ⚙️ vite.config.js
+├── 📂 assets
+│   ├── 🖼️ 1.png
+│   ├── 🖼️ 2.png
+│   ├── 🖼️ 3.png
+│   ├── 🖼️ 4.png
+│   └── 🖼️ 5.png
 ├── 📂 public
 │   ├── 🖼️ 3.jpg
 │   ├── 📄 hand.glb
