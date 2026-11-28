@@ -8,7 +8,7 @@
 ### الصورة الرئيسية
 
 <p align="center">
-  <img src="assets/01.png" alt="الصورة الرئيسية لمحاكي إيماءات اليد" width="30%">
+  <img src="assets/1.png" alt="الصورة الرئيسية لمحاكي إيماءات اليد" width="30%">
   <img src="assets/0.png" alt="الصورة الرئيسية لمحاكي إيماءات اليد" width="30%">
 </p>
 
