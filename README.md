@@ -8,11 +8,11 @@
 ### الصورة الرئيسية
 
 <p align="center">
+  <img src="assets/01.png" alt="الصورة الرئيسية لمحاكي إيماءات اليد" width="30%">
   <img src="assets/0.png" alt="الصورة الرئيسية لمحاكي إيماءات اليد" width="30%">
-  <img src="assets/1.png" alt="الصورة الرئيسية لمحاكي إيماءات اليد" width="30%">
 </p>
 
-### صورة 3d
+### صورة التصميم 3d
 <p align="center">
   <img src="assets/2.png" alt="صورة مربعة لمعاينة محاكي إيماءات اليد" width="30%">
   <img src="assets/3.png" alt="صورة مربعة لمعاينة محاكي إيماءات اليد" width="30%">
