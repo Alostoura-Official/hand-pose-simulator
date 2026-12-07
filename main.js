@@ -1,4 +1,3 @@
-
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -6,9 +5,9 @@ import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js'
 import GSAP from 'gsap'
 import { Pane } from 'tweakpane'
 
-/* ================================================================================
-   🌐 القسم 02 — الترجمات وإعداد اللغة
-   ================================================================================ */
+// ============================================================
+// الترجمات
+// ============================================================
 const TRANSLATIONS = {
   ar: {
     'app-title':     '🤚 محاكي إيماءات اليد',
@@ -42,10 +41,7 @@ const TRANSLATIONS = {
     'tab-hand':      'اليد 🤟',
     'tab-colors':    'الألوان 🎨',
     'folder-clench': 'قبض الأصابع',
-    'folder-spread': 'فتح الأصابع والتحكم في الانتشار',
-    'open-all': '✋ فتح جميع الأصابع',
-    'close-all': '✊ قبض جميع الأصابع',
-    'reset-fingers': '↺ إعادة ضبط الأصابع',
+    'folder-spread': 'فتح الأصابع',
     'lbl-bg':        'الخلفية',
     'lbl-hand':      'اليد',
     'lbl-shirt':     'القميص',
@@ -105,10 +101,7 @@ const TRANSLATIONS = {
     'tab-hand':      'Hand 🤟',
     'tab-colors':    'Colors 🎨',
     'folder-clench': 'Clench',
-    'folder-spread': 'Finger Spread & Abduction',
-    'open-all': '✋ Open All Fingers',
-    'close-all': '✊ Close All Fingers',
-    'reset-fingers': '↺ Reset Fingers',
+    'folder-spread': 'Spread (WIP)',
     'lbl-bg':        'Background',
     'lbl-hand':      'Hand',
     'lbl-shirt':     'Shirt',
@@ -141,9 +134,9 @@ const TRANSLATIONS = {
 let currentLang = localStorage.getItem('lang') || 'ar';
 const t = (key) => TRANSLATIONS[currentLang][key] || key;
 
-/* ================================================================================
-   🧭 القسم 03 — عناصر الواجهة والإعدادات
-   ================================================================================ */
+// ============================================================
+// عناصر الواجهة
+// ============================================================
 const paneElement = document.getElementById('pane');
 const settingsBtn = document.getElementById('settings-toggle');
 const backBtn = document.getElementById('back-btn');
@@ -181,15 +174,15 @@ if (backBtn) {
   });
 }
 
-/* ================================================================================
-   🎛️ القسم 03.1 — لوحة التحكم Tweakpane
-   ================================================================================ */
+// ============================================================
+// Tweakpane
+// ============================================================
 const pane = new Pane({ container: document.getElementById('pane') })
 let paneState = { tab: null, clench: null, spread: null }
 
-/* ================================================================================
-   ⚙️ القسم 04 — القيم الافتراضية ومعلمات وضع اليد
-   ================================================================================ */
+// ============================================================
+// PARAMS — الافتراضي = rock-on
+// ============================================================
 const PARAMS = {
   bg: 0x4b46b2,
   hand: 0xe7a183,
@@ -208,16 +201,16 @@ const PARAMS = {
   pinkyz: -0.52
 }
 
-/* ================================================================================
-   🎬 القسم 05 — إنشاء مشهد Three.js
-   ================================================================================ */
+// ============================================================
+// المشهد
+// ============================================================
 const canvas = document.querySelector('canvas.webgl')
 const scene = new THREE.Scene()
 scene.background = new THREE.Color(PARAMS.bg)
 
-/* ================================================================================
-   🖐️ القسم 05.1 — تحميل نموذج اليد ثلاثي الأبعاد
-   ================================================================================ */
+// ============================================================
+// تحميل النموذج
+// ============================================================
 const loadingOverlay = document.getElementById('loading-overlay')
 const loadingText = document.getElementById('loading-text')
 if (loadingText) loadingText.textContent = t('loading')
@@ -256,9 +249,9 @@ gltfLoader.load(
   }
 )
 
-/* ================================================================================
-   🎨 القسم 06 — الخامات والألوان
-   ================================================================================ */
+// ============================================================
+// المواد
+// ============================================================
 const handMaterial = new THREE.MeshToonMaterial()
 const shirtMaterial = new THREE.MeshToonMaterial()
 const vestMaterial = new THREE.MeshToonMaterial()
@@ -286,9 +279,9 @@ const setMaterials = () => {
   scene.getObjectByName('Vest').material = vestMaterial
 }
 
-/* ================================================================================
-   📋 القسم 07 — أدوات نسخ القيم والإشعارات
-   ================================================================================ */
+// ============================================================
+// نسخ القيم — دوال مساعدة
+// ============================================================
 function copyToClipboard(text) {
   if (navigator.clipboard && window.isSecureContext) {
     return navigator.clipboard.writeText(text)
@@ -398,9 +391,9 @@ function bindCopyButton(btn, buildFn, doneKey) {
   })
 }
 
-/* ================================================================================
-   🎞️ القسم 08 — حركة أوضاع اليد والانتقال بينها
-   ================================================================================ */
+// ============================================================
+// دالة مساعدة للحركة
+// ============================================================
 function animatePose(config, buttonId) {
   document.querySelectorAll('.poses button').forEach(b => b.classList.remove('active'))
   const activeBtn = document.getElementById(buttonId)
@@ -410,35 +403,18 @@ function animatePose(config, buttonId) {
   }
 
   const tl = GSAP.timeline()
-  const curlRatios = [1.00, 0.78, 0.58]
-  const thumbRatios = [1.00, 0.82, 0.66]
-  const animateCurl = (finger, value, ratios = curlRatios) => {
-    config.rot[finger].forEach((rotation, index) => {
-      tl.to(rotation, {
-        duration: 0.5,
-        x: value * (ratios[index] ?? ratios[ratios.length - 1])
-      }, 'same')
-    })
-  }
-
   tl.to(PARAMS, { duration: 0, ...config.params }, 'same')
-    .to(config.rot.wrist, { duration: 0.5, x: config.pose.wrist }, 'same')
-
-  // ثني متدرج للمفاصل بدلا من تحريك مفاصل الإصبع الثلاثة بالزاوية نفسها
-  animateCurl('thumb', config.pose.thumb, thumbRatios)
-  animateCurl('index', config.pose.index)
-  animateCurl('middle', config.pose.middle)
-  animateCurl('ring', config.pose.ring)
-  animateCurl('pinky', config.pose.pinky)
-
-  tl.to(config.rot.thumb[0], { duration: 0.5, z: config.pose.thumbz }, 'same')
-    .to(config.rot.thumb[1], { duration: 0.5, z: config.pose.thumbz * 0.35 }, 'same')
-    .to(config.rot.thumb[2], { duration: 0.5, z: config.pose.thumbz * 0.15 }, 'same')
+    .to(config.rot.wrist,  { duration: 0.5, x: config.pose.wrist },  'same')
+    .to(config.rot.thumb,  { duration: 0.5, x: config.pose.thumb, z: config.pose.thumbz }, 'same')
+    .to(config.rot.index,  { duration: 0.5, x: config.pose.index }, 'same')
     .to(config.rot.index[0], { duration: 0.5, z: config.pose.indexz }, 'same')
+    .to(config.rot.middle, { duration: 0.5, x: config.pose.middle }, 'same')
     .to(config.rot.middle[0], { duration: 0.5, z: config.pose.middlez }, 'same')
+    .to(config.rot.ring,   { duration: 0.5, x: config.pose.ring }, 'same')
     .to(config.rot.ring[0], { duration: 0.5, z: config.pose.ringz }, 'same')
+    .to(config.rot.pinky,  { duration: 0.5, x: config.pose.pinky }, 'same')
     .to(config.rot.pinky[0], { duration: 0.5, z: config.pose.pinkyz }, 'same')
-    .to(scene.background, { duration: 0.5, r: config.bg.r, g: config.bg.g, b: config.bg.b }, 'same')
+    .to(scene.background,  { duration: 0.5, r: config.bg.r, g: config.bg.g, b: config.bg.b }, 'same')
     .to(handMaterial.color, { duration: 0.5, r: config.hand.r, g: config.hand.g, b: config.hand.b }, 'same')
     .to(handMaterial.emissive, { duration: 0.5, r: config.hand.r, g: config.hand.g, b: config.hand.b }, 'same')
     .to(shirtMaterial.color, { duration: 0.5, r: config.shirt.r, g: config.shirt.g, b: config.shirt.b }, 'same')
@@ -447,9 +423,9 @@ function animatePose(config, buttonId) {
     .play()
 }
 
-/* ================================================================================
-   🦴 القسم 09 — هيكل العظام والتحكم الاحترافي في الأصابع
-   ================================================================================ */
+// ============================================================
+// setBones
+// ============================================================
 let lastPoseKey = 'rock-on'
 
 const setBones = () => {
@@ -496,101 +472,29 @@ const setBones = () => {
   paneState.tab.pages[1].addInput(PARAMS, 'vest', { label: t('lbl-vest'), view: 'color', picker: 'inline', expanded: false })
     .on('change', (ev) => { vestMaterial.color = new THREE.Color(ev.value) })
 
-  // ------------------------------------------------------------------------------
-  // 🎯 محرك ثني الأصابع: توزيع الانحناء على مفاصل الإصبع الثلاثة بشكل تدريجي
-  // ------------------------------------------------------------------------------
-  const CURL_RATIOS = [1.00, 0.78, 0.58]
-  const THUMB_CURL_RATIOS = [1.00, 0.82, 0.66]
-
-  const applyCurl = (rotations, value, ratios = CURL_RATIOS) => {
-    rotations.forEach((rotation, index) => {
-      rotation.x = value * (ratios[index] ?? ratios[ratios.length - 1])
-    })
-  }
-
-  // الانتشار الجانبي يبدأ من مفصل قاعدة الإصبع، مع متابعة خفيفة للإبهام
-  const applyThumbSpread = (value) => {
-    thumbRotations.forEach((rotation, index) => {
-      rotation.z = value * [1.00, 0.35, 0.15][index]
-    })
-  }
-  const applyFingerSpread = (rotations, value, direction = 1) => {
-    rotations[0].z = value * direction
-  }
-
-  // ------------------------------------------------------------------------------
-  // 🎚️ أدوات التحكم الفردي في القبض والفتح
-  // ------------------------------------------------------------------------------
+  // الشرائح
   paneState.clench.addInput(PARAMS, 'wrist', { label: t('lbl-wrist'), min: -0.4, max: 0.4, step: 0.01 })
     .on('change', (ev) => wristRotations.forEach(r => r.x = ev.value))
-
   paneState.clench.addInput(PARAMS, 'thumb', { label: t('lbl-thumb'), min: 0, max: 0.9, step: 0.01 })
-    .on('change', (ev) => applyCurl(thumbRotations, ev.value, THUMB_CURL_RATIOS))
-  paneState.clench.addInput(PARAMS, 'index', { label: t('lbl-index'), min: 0, max: 1.1, step: 0.01 })
-    .on('change', (ev) => applyCurl(indexRotations, ev.value))
-  paneState.clench.addInput(PARAMS, 'middle', { label: t('lbl-middle'), min: 0, max: 1.25, step: 0.01 })
-    .on('change', (ev) => applyCurl(middleRotations, ev.value))
-  paneState.clench.addInput(PARAMS, 'ring', { label: t('lbl-ring'), min: 0, max: 1.25, step: 0.01 })
-    .on('change', (ev) => applyCurl(ringRotations, ev.value))
-  paneState.clench.addInput(PARAMS, 'pinky', { label: t('lbl-pinky'), min: 0, max: 1.15, step: 0.01 })
-    .on('change', (ev) => applyCurl(pinkyRotations, ev.value))
-
-  // ------------------------------------------------------------------------------
-  // ↔️ أدوات التحكم في إبعاد الأصابع وتقريبها
-  // ------------------------------------------------------------------------------
+    .on('change', (ev) => thumbRotations.forEach(r => r.x = ev.value))
   paneState.spread.addInput(PARAMS, 'thumbz', { label: t('lbl-thumbz'), min: -0.4, max: 0.3, step: 0.01 })
-    .on('change', (ev) => applyThumbSpread(ev.value))
+    .on('change', (ev) => thumbRotations.forEach(r => r.z = ev.value))
+  paneState.clench.addInput(PARAMS, 'index', { label: t('lbl-index'), min: 0, max: 1.1, step: 0.01 })
+    .on('change', (ev) => indexRotations.forEach(r => r.x = ev.value))
   paneState.spread.addInput(PARAMS, 'indexz', { label: t('lbl-indexz'), min: -0.5, max: 0, step: 0.01 })
-    .on('change', (ev) => applyFingerSpread(indexRotations, ev.value))
+    .on('change', (ev) => indexRotations[0].z = ev.value)
+  paneState.clench.addInput(PARAMS, 'middle', { label: t('lbl-middle'), min: 0, max: 1.25, step: 0.01 })
+    .on('change', (ev) => middleRotations.forEach(r => r.x = ev.value))
   paneState.spread.addInput(PARAMS, 'middlez', { label: t('lbl-middlez'), min: -0.35, max: 0.25, step: 0.01 })
-    .on('change', (ev) => applyFingerSpread(middleRotations, ev.value))
+    .on('change', (ev) => middleRotations[0].z = ev.value)
+  paneState.clench.addInput(PARAMS, 'ring', { label: t('lbl-ring'), min: 0, max: 1.25, step: 0.01 })
+    .on('change', (ev) => ringRotations.forEach(r => r.x = ev.value))
   paneState.spread.addInput(PARAMS, 'ringz', { label: t('lbl-ringz'), min: -0.4, max: 0.2, step: 0.01 })
-    .on('change', (ev) => applyFingerSpread(ringRotations, ev.value, -1))
+    .on('change', (ev) => ringRotations[0].z = -ev.value)
+  paneState.clench.addInput(PARAMS, 'pinky', { label: t('lbl-pinky'), min: 0, max: 1.15, step: 0.01 })
+    .on('change', (ev) => pinkyRotations.forEach(r => r.x = ev.value))
   paneState.spread.addInput(PARAMS, 'pinkyz', { label: t('lbl-pinkyz'), min: -0.52, max: -0.25, step: 0.01 })
-    .on('change', (ev) => applyFingerSpread(pinkyRotations, ev.value, -1))
-
-  // ------------------------------------------------------------------------------
-  // ✋ أوامر سريعة لفتح اليد بالكامل أو قبضها أو إعادة الضبط
-  // ------------------------------------------------------------------------------
-  const animateFingerPreset = (mode) => {
-    const presets = {
-      open: {
-        wrist: 0, thumb: 0, index: 0, middle: 0, ring: 0, pinky: 0,
-        thumbz: -0.30, indexz: -0.40, middlez: -0.10, ringz: -0.15, pinkyz: -0.45
-      },
-      closed: {
-        wrist: 0, thumb: 0.90, index: 1.10, middle: 1.25, ring: 1.25, pinky: 1.15,
-        thumbz: -0.15, indexz: -0.30, middlez: -0.08, ringz: -0.22, pinkyz: -0.52
-      },
-      reset: {
-        wrist: 0, thumb: 0, index: 0, middle: 0, ring: 0, pinky: 0,
-        thumbz: -0.15, indexz: -0.30, middlez: -0.08, ringz: -0.22, pinkyz: -0.52
-      }
-    }
-    const target = presets[mode]
-    if (!target) return
-
-    GSAP.to(PARAMS, { ...target, duration: 0.45, ease: 'power2.inOut', onUpdate: () => {
-      wristRotations.forEach(r => { r.x = PARAMS.wrist })
-      applyCurl(thumbRotations, PARAMS.thumb, THUMB_CURL_RATIOS)
-      applyCurl(indexRotations, PARAMS.index)
-      applyCurl(middleRotations, PARAMS.middle)
-      applyCurl(ringRotations, PARAMS.ring)
-      applyCurl(pinkyRotations, PARAMS.pinky)
-      applyThumbSpread(PARAMS.thumbz)
-      applyFingerSpread(indexRotations, PARAMS.indexz)
-      applyFingerSpread(middleRotations, PARAMS.middlez)
-      applyFingerSpread(ringRotations, PARAMS.ringz, -1)
-      applyFingerSpread(pinkyRotations, PARAMS.pinkyz, -1)
-    }, onComplete: () => pane.refresh() })
-  }
-
-  paneState.clench.addButton({ title: '✋', label: t('open-all') })
-    .on('click', () => animateFingerPreset('open'))
-  paneState.clench.addButton({ title: '✊', label: t('close-all') })
-    .on('click', () => animateFingerPreset('closed'))
-  paneState.clench.addButton({ title: '↺', label: t('reset-fingers') })
-    .on('click', () => animateFingerPreset('reset'))
+    .on('change', (ev) => pinkyRotations[0].z = -ev.value)
 
   // أزرار النسخ
   bindCopyButton(
@@ -617,9 +521,6 @@ const setBones = () => {
 
   const rot = { wrist: wristRotations, thumb: thumbRotations, index: indexRotations, middle: middleRotations, ring: ringRotations, pinky: pinkyRotations }
 
-  // ------------------------------------------------------------------------------
-  // 🧩 القسم 10 — مكتبة أوضاع الإشارات الجاهزة
-  // ------------------------------------------------------------------------------
   const POSES = {
     'raised-hand': {
       params: { bg: 0xbcbcbc, hand: 0xc5c5c5, shirt: 0x666666, vest: 0x191919, wrist: 0, thumb: 0, index: 0, middle: 0, ring: 0, pinky: 0, thumbz: -0.15, indexz: -0.30, middlez: -0.08, ringz: -0.22, pinkyz: -0.52 },
@@ -745,17 +646,17 @@ const setBones = () => {
   if (defaultBtn) defaultBtn.classList.add('active')
 }
 
-/* ================================================================================
-   💡 القسم 11 — إضاءة المشهد
-   ================================================================================ */
+// ============================================================
+// الإضاءة
+// ============================================================
 scene.add(new THREE.AmbientLight(0xffffff, 0.3))
 const dirLight = new THREE.DirectionalLight(0xffffff, 2)
 dirLight.position.set(-5, 5, 5)
 scene.add(dirLight)
 
-/* ================================================================================
-   📷 القسم 11.1 — أبعاد العرض والكاميرا
-   ================================================================================ */
+// ============================================================
+// الأحجام والكاميرا
+// ============================================================
 const sizes = { width: window.innerWidth, height: window.innerHeight }
 
 const camera = new THREE.PerspectiveCamera(75, sizes.width / sizes.height, 0.1, 100)
@@ -769,9 +670,9 @@ controls.maxPolarAngle = Math.PI / 2
 controls.minDistance = 3
 controls.maxDistance = 10
 
-/* ================================================================================
-   🖥️ القسم 12 — إعداد المصيّر WebGL وتغيير الحجم
-   ================================================================================ */
+// ============================================================
+// المصيّر
+// ============================================================
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true })
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -794,9 +695,9 @@ window.addEventListener('resize', () => {
   outlineEffect.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 })
 
-/* ================================================================================
-   💾 القسم 13 — حفظ لقطة من اليد
-   ================================================================================ */
+// ============================================================
+// حفظ الصورة
+// ============================================================
 document.querySelector('#screenshot').addEventListener('click', () => {
   outlineEffect.render(scene, camera)
   canvas.toBlob((blob) => {
@@ -807,9 +708,9 @@ document.querySelector('#screenshot').addEventListener('click', () => {
   })
 })
 
-/* ================================================================================
-   🔄 القسم 14 — حلقة الرسم وتحديث المشهد
-   ================================================================================ */
+// ============================================================
+// حلقة الرسم
+// ============================================================
 const clock = new THREE.Clock()
 const tick = () => {
   clock.getElapsedTime()
@@ -819,9 +720,9 @@ const tick = () => {
 }
 tick()
 
-/* ================================================================================
-   🌍 القسم 15 — تبديل اللغة وإعادة بناء لوحة التحكم
-   ================================================================================ */
+// ============================================================
+// تبديل اللغة
+// ============================================================
 function applyLanguage(lang) {
   currentLang = lang
   localStorage.setItem('lang', lang)
