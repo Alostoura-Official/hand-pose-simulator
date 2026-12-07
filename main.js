@@ -16,7 +16,7 @@ const TRANSLATIONS = {
     'rock-on':       '🤘 شارة الروك',
     'peace':         '✌️ علامة السلام',
     'hang-loose':    '🤙 شاكا',
-    'fu':            '🖕 إصبع وسطى',
+    'fu':            '✌️ إصبعان مرفوعان',
     'vulcan-salute': '🖖 تحية فولكان',
     'thumbs-up':     '👍 ممتاز',
     'thumbs-down':   '👎 سيئ',
@@ -36,11 +36,12 @@ const TRANSLATIONS = {
     'lang-toggle':   '🌐 English',
     'settings-toggle': '⚙️ الإعدادات',
     'settings-close': '❌ إغلاق الإعدادات',
+    'back-btn':      '↩️ رجوع',
     'created-by':    'صُنع بواسطة',
     'tab-hand':      'اليد 🤟',
     'tab-colors':    'الألوان 🎨',
     'folder-clench': 'قبض الأصابع',
-    'folder-spread': 'فتح الأصابع (قيد التطوير)',
+    'folder-spread': 'فتح الأصابع',
     'lbl-bg':        'الخلفية',
     'lbl-hand':      'اليد',
     'lbl-shirt':     'القميص',
@@ -58,6 +59,15 @@ const TRANSLATIONS = {
     'lbl-pinkyz':    'انتشار الخنصر',
     'loading':       '⏳ جاري تحميل النموذج...',
     'loading-error': '❌ فشل تحميل النموذج. تأكد من وجود hand.glb',
+    'copy-params':   '📋 نسخ قيم PARAMS',
+    'copy-spread':   '📋 نسخ قيم الانتشار',
+    'copy-colors':   '📋 نسخ الألوان',
+    'copy-pose':     '📦 نسخ Pose كامل',
+    'copy-done-params': '✅ تم نسخ قيم PARAMS',
+    'copy-done-spread': '✅ تم نسخ قيم الانتشار',
+    'copy-done-colors': '✅ تم نسخ الألوان',
+    'copy-done-pose':   '✅ تم نسخ الـ Pose الكامل',
+    'copy-fail':     '❌ فشل النسخ',
   },
   en: {
     'app-title':     '🤚 Hand Pose Simulator',
@@ -66,7 +76,7 @@ const TRANSLATIONS = {
     'rock-on':       '🤘 Rock On',
     'peace':         '✌️ Peace',
     'hang-loose':    '🤙 Hang Loose',
-    'fu':            '🖕 FU !!!!',
+    'fu':            '✌️ Two Fingers Raised',
     'vulcan-salute': '🖖 Vulcan Salute',
     'thumbs-up':     '👍 Thumbs Up',
     'thumbs-down':   '👎 Thumbs Down',
@@ -86,6 +96,7 @@ const TRANSLATIONS = {
     'lang-toggle':   '🌐 عربي',
     'settings-toggle': '⚙️ Settings',
     'settings-close': '❌ Close Settings',
+    'back-btn':      '↩️ Back',
     'created-by':    'Created by',
     'tab-hand':      'Hand 🤟',
     'tab-colors':    'Colors 🎨',
@@ -108,6 +119,15 @@ const TRANSLATIONS = {
     'lbl-pinkyz':    'Pinky spread',
     'loading':       '⏳ Loading 3D model...',
     'loading-error': '❌ Failed to load model. Make sure hand.glb exists.',
+    'copy-params':   '📋 Copy PARAMS',
+    'copy-spread':   '📋 Copy spread',
+    'copy-colors':   '📋 Copy colors',
+    'copy-pose':     '📦 Copy full pose',
+    'copy-done-params': '✅ PARAMS copied',
+    'copy-done-spread': '✅ Spread copied',
+    'copy-done-colors': '✅ Colors copied',
+    'copy-done-pose':   '✅ Full pose copied',
+    'copy-fail':     '❌ Copy failed',
   }
 };
 
@@ -119,8 +139,8 @@ const t = (key) => TRANSLATIONS[currentLang][key] || key;
 // ============================================================
 const paneElement = document.getElementById('pane');
 const settingsBtn = document.getElementById('settings-toggle');
+const backBtn = document.getElementById('back-btn');
 
-// 🔴 التعديل هنا: جعلناها false لكي تكون مغلقة افتراضياً
 let isSettingsOpen = false;
 
 if (paneElement) paneElement.classList.add('hidden');
@@ -135,12 +155,22 @@ function updateSettingsButton() {
     if (paneElement) paneElement.classList.add('hidden');
   }
 }
-updateSettingsButton(); // تحديث الحالة عند البدء
+updateSettingsButton();
 
 if (settingsBtn) {
   settingsBtn.addEventListener('click', () => {
     isSettingsOpen = !isSettingsOpen;
     updateSettingsButton();
+  });
+}
+
+if (backBtn) {
+  backBtn.addEventListener('click', () => {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.href = 'https://alostoura-official.github.io/';
+    }
   });
 }
 
@@ -151,13 +181,13 @@ const pane = new Pane({ container: document.getElementById('pane') })
 let paneState = { tab: null, clench: null, spread: null }
 
 // ============================================================
-// PARAMS
+// PARAMS — الافتراضي = rock-on
 // ============================================================
 const PARAMS = {
   bg: 0x4b46b2,
-  hand: 0xE7A183,
+  hand: 0xe7a183,
   shirt: 0x303030,
-  vest: 0xE7D55C,
+  vest: 0xe7d55c,
   wrist: 0.1,
   thumb: 0.25,
   index: 0.25,
@@ -189,7 +219,7 @@ const gltfLoader = new GLTFLoader()
 THREE.Cache.enabled = true
 
 gltfLoader.load(
-  'hand.glb',
+  './hand.glb',
   (gltf) => {
     scene.add(gltf.scene.children[0])
     setMaterials()
@@ -250,7 +280,119 @@ const setMaterials = () => {
 }
 
 // ============================================================
-// دالة مساعدة للحركة (مع الزر النشط)
+// نسخ القيم — دوال مساعدة
+// ============================================================
+function copyToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text)
+  }
+  return new Promise((resolve, reject) => {
+    try {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      document.body.removeChild(ta)
+      resolve()
+    } catch (e) {
+      reject(e)
+    }
+  })
+}
+
+function showToast(msg, isError = false) {
+  let toast = document.getElementById('copy-toast')
+  if (!toast) {
+    toast = document.createElement('div')
+    toast.id = 'copy-toast'
+    toast.style.cssText = `
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(10px);
+      background: #22c55e; color: #fff; padding: 10px 22px; border-radius: 999px;
+      font-family: 'Cairo', sans-serif; font-weight: bold; font-size: 14px;
+      z-index: 99999; pointer-events: none; opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    `
+    document.body.appendChild(toast)
+  }
+  toast.style.background = isError ? '#ef4444' : '#22c55e'
+  toast.textContent = msg
+  toast.style.opacity = '1'
+  toast.style.transform = 'translateX(-50%) translateY(0)'
+  clearTimeout(toast._t)
+  toast._t = setTimeout(() => {
+    toast.style.opacity = '0'
+    toast.style.transform = 'translateX(-50%) translateY(10px)'
+  }, 1800)
+}
+
+const hex = (n) => '0x' + n.toString(16).padStart(6, '0')
+const fmt = (n) => n.toFixed(2)
+
+function buildParamsCode() {
+  const p = PARAMS
+  return `bg: ${hex(p.bg)},
+hand: ${hex(p.hand)},
+shirt: ${hex(p.shirt)},
+vest: ${hex(p.vest)},
+wrist: ${fmt(p.wrist)},
+thumb: ${fmt(p.thumb)},
+index: ${fmt(p.index)},
+middle: ${fmt(p.middle)},
+ring: ${fmt(p.ring)},
+pinky: ${fmt(p.pinky)},
+thumbz: ${fmt(p.thumbz)},
+indexz: ${fmt(p.indexz)},
+middlez: ${fmt(p.middlez)},
+ringz: ${fmt(p.ringz)},
+pinkyz: ${fmt(p.pinkyz)}`
+}
+
+function buildSpreadCode() {
+  const p = PARAMS
+  return `thumbz: ${fmt(p.thumbz)},
+indexz: ${fmt(p.indexz)},
+middlez: ${fmt(p.middlez)},
+ringz: ${fmt(p.ringz)},
+pinkyz: ${fmt(p.pinkyz)}`
+}
+
+function buildColorsCode() {
+  const p = PARAMS
+  return `bg: ${hex(p.bg)},
+hand: ${hex(p.hand)},
+shirt: ${hex(p.shirt)},
+vest: ${hex(p.vest)}`
+}
+
+// ينتج الكتلة كاملة جاهزة للاستبدال المباشر داخل POSES
+function buildPoseCode(keyName) {
+  const p = PARAMS
+  const k = keyName || 'rock-on'
+  return `    '${k}': {
+      params: { bg: ${hex(p.bg)}, hand: ${hex(p.hand)}, shirt: ${hex(p.shirt)}, vest: ${hex(p.vest)}, wrist: ${fmt(p.wrist)}, thumb: ${fmt(p.thumb)}, index: ${fmt(p.index)}, middle: ${fmt(p.middle)}, ring: ${fmt(p.ring)}, pinky: ${fmt(p.pinky)}, thumbz: ${fmt(p.thumbz)}, indexz: ${fmt(p.indexz)}, middlez: ${fmt(p.middlez)}, ringz: ${fmt(p.ringz)}, pinkyz: ${fmt(p.pinkyz)} },
+      pose: { wrist: ${fmt(p.wrist)}, thumb: ${fmt(p.thumb)}, index: ${fmt(p.index)}, middle: ${fmt(p.middle)}, ring: ${fmt(p.ring)}, pinky: ${fmt(p.pinky)}, thumbz: ${fmt(p.thumbz)}, indexz: ${fmt(p.indexz)}, middlez: ${fmt(p.middlez)}, ringz: ${fmt(-p.ringz)}, pinkyz: ${fmt(-p.pinkyz)} },
+      bg: new THREE.Color(${hex(p.bg)}), hand: new THREE.Color(${hex(p.hand)}), shirt: new THREE.Color(${hex(p.shirt)}), vest: new THREE.Color(${hex(p.vest)}),
+    },`
+}
+
+// ربط زر نسخ + إضافة class للون المخصص
+function bindCopyButton(btn, buildFn, doneKey) {
+  const el = btn.element.querySelector('button')
+  if (el) el.classList.add('copy-btn')
+
+  btn.on('click', () => {
+    copyToClipboard(buildFn())
+      .then(() => showToast(t(doneKey)))
+      .catch(() => showToast(t('copy-fail'), true))
+  })
+}
+
+// ============================================================
+// دالة مساعدة للحركة
 // ============================================================
 function animatePose(config, buttonId) {
   document.querySelectorAll('.poses button').forEach(b => b.classList.remove('active'))
@@ -284,6 +426,8 @@ function animatePose(config, buttonId) {
 // ============================================================
 // setBones
 // ============================================================
+let lastPoseKey = 'rock-on'
+
 const setBones = () => {
   const b = scene.getObjectByName('Hand').skeleton.bones
 
@@ -352,6 +496,29 @@ const setBones = () => {
   paneState.spread.addInput(PARAMS, 'pinkyz', { label: t('lbl-pinkyz'), min: -0.52, max: -0.25, step: 0.01 })
     .on('change', (ev) => pinkyRotations[0].z = -ev.value)
 
+  // أزرار النسخ
+  bindCopyButton(
+    paneState.clench.addButton({ title: '📋', label: t('copy-params') }),
+    buildParamsCode, 'copy-done-params'
+  )
+  bindCopyButton(
+    paneState.spread.addButton({ title: '📋', label: t('copy-spread') }),
+    buildSpreadCode, 'copy-done-spread'
+  )
+  bindCopyButton(
+    paneState.tab.pages[1].addButton({ title: '📋', label: t('copy-colors') }),
+    buildColorsCode, 'copy-done-colors'
+  )
+
+  const poseBtn = paneState.tab.pages[1].addButton({ title: '📦', label: t('copy-pose') })
+  const poseEl = poseBtn.element.querySelector('button')
+  if (poseEl) poseEl.classList.add('copy-btn')
+  poseBtn.on('click', () => {
+    copyToClipboard(buildPoseCode(lastPoseKey))
+      .then(() => showToast(t('copy-done-pose')))
+      .catch(() => showToast(t('copy-fail'), true))
+  })
+
   const rot = { wrist: wristRotations, thumb: thumbRotations, index: indexRotations, middle: middleRotations, ring: ringRotations, pinky: pinkyRotations }
 
   const POSES = {
@@ -380,10 +547,10 @@ const setBones = () => {
       pose: { wrist: 0, thumb: 0, index: 1.1, middle: 1.25, ring: 1.25, pinky: 0, thumbz: -0.04, indexz: -0.30, middlez: -0.08, ringz: 0.22, pinkyz: 0.25 },
       bg: new THREE.Color(0x1389d8), hand: new THREE.Color(0xb69621), shirt: new THREE.Color(0xbbdae8), vest: new THREE.Color(0xbf3131),
     },
-    'fu': {
-      params: { bg: 0x156259, hand: 0xc1b7e5, shirt: 0x568f46, vest: 0x822bc2, wrist: 0, thumb: 0.9, index: 1.1, middle: 0, ring: 1.25, pinky: 1.15, thumbz: -0.15, indexz: -0.30, middlez: -0.08, ringz: -0.22, pinkyz: -0.52 },
-      pose: { wrist: 0, thumb: 0.9, index: 1.1, middle: 0, ring: 1.25, pinky: 1.15, thumbz: -0.15, indexz: -0.30, middlez: -0.08, ringz: 0.22, pinkyz: 0.52 },
-      bg: new THREE.Color(0x156259), hand: new THREE.Color(0xc1b7e5), shirt: new THREE.Color(0x568f46), vest: new THREE.Color(0x822bc2),
+        'fu': {
+      params: { bg: 0x8b5cf6, hand: 0xe7a183, shirt: 0x1f2937, vest: 0x6d28d9, wrist: 0, thumb: 0.9, index: 0, middle: 0, ring: 1.25, pinky: 1.15, thumbz: -0.15, indexz: -0.15, middlez: -0.08, ringz: -0.22, pinkyz: -0.52 },
+      pose: { wrist: 0, thumb: 0.9, index: 0, middle: 0, ring: 1.25, pinky: 1.15, thumbz: -0.15, indexz: -0.15, middlez: -0.08, ringz: 0.22, pinkyz: 0.52 },
+      bg: new THREE.Color(0x8b5cf6), hand: new THREE.Color(0xe7a183), shirt: new THREE.Color(0x1f2937), vest: new THREE.Color(0x6d28d9),
     },
     'vulcan-salute': {
       params: { bg: 0x000000, hand: 0x1c7f56, shirt: 0x922323, vest: 0xb1c8c2, wrist: 0, thumb: 0, index: 0, middle: 0, ring: 0, pinky: 0, thumbz: 0.08, indexz: -0.05, middlez: 0.22, ringz: 0.04, pinkyz: -0.34 },
@@ -436,8 +603,8 @@ const setBones = () => {
       bg: new THREE.Color(0xf43f5e), hand: new THREE.Color(0xe7a183), shirt: new THREE.Color(0x1f2937), vest: new THREE.Color(0xbe123c),
     },
     'crossed-fingers': {
-      params: { bg: 0x84cc16, hand: 0xe7a183, shirt: 0x1f2937, vest: 0x4d7c0f, wrist: 0, thumb: 0.9, index: 0, middle: 0, ring: 1.25, pinky: 1.15, thumbz: -0.15, indexz: -0.05, middlez: -0.15, ringz: -0.22, pinkyz: -0.52 },
-      pose: { wrist: 0, thumb: 0.9, index: 0, middle: 0, ring: 1.25, pinky: 1.15, thumbz: -0.15, indexz: -0.05, middlez: -0.15, ringz: 0.22, pinkyz: 0.52 },
+      params: { bg: 0x84cc16, hand: 0xe7a183, shirt: 0x1f2937, vest: 0x4d7c0f, wrist: 0.00, thumb: 0.90, index: 0.16, middle: 0.00, ring: 1.25, pinky: 1.15, thumbz: -0.15, indexz: -0.50, middlez: 0.25, ringz: -0.22, pinkyz: -0.52 },
+      pose: { wrist: 0.00, thumb: 0.90, index: 0.16, middle: 0.00, ring: 1.25, pinky: 1.15, thumbz: -0.15, indexz: -0.50, middlez: 0.25, ringz: 0.22, pinkyz: 0.52 },
       bg: new THREE.Color(0x84cc16), hand: new THREE.Color(0xe7a183), shirt: new THREE.Color(0x1f2937), vest: new THREE.Color(0x4d7c0f),
     },
     'pinch': {
@@ -465,8 +632,18 @@ const setBones = () => {
   Object.entries(POSES).forEach(([key, config]) => {
     const btn = document.getElementById(key)
     if (!btn) return
-    btn.addEventListener('click', () => animatePose({ ...config, rot }, key))
+    btn.addEventListener('click', () => {
+      lastPoseKey = key
+      animatePose({ ...config, rot }, key)
+    })
   })
+
+  // ضمان أن lastPoseKey يشير لوضع موجود فعلاً
+  if (!POSES[lastPoseKey]) lastPoseKey = 'rock-on'
+  
+  // تمييز الزر الافتراضي (اختياري)
+  const defaultBtn = document.getElementById(lastPoseKey)
+  if (defaultBtn) defaultBtn.classList.add('active')
 }
 
 // ============================================================
@@ -559,7 +736,7 @@ function applyLanguage(lang) {
     'raised-hand', 'raised-finger', 'rock-on', 'peace', 'hang-loose', 'fu', 'vulcan-salute',
     'thumbs-up', 'thumbs-down', 'ok-sign', 'pointing', 'fist', 'open-palm', 'call-me', 'three-fingers',
     'i-love-you', 'crossed-fingers', 'pinch', 'point-up', 'italian', 'finger-heart',
-    'screenshot', 'lang-toggle'
+    'screenshot', 'lang-toggle', 'back-btn'
   ]
   ids.forEach(id => {
     const el = document.getElementById(id)
