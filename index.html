@@ -14,26 +14,30 @@
   </head>
   <body>
     <canvas class="webgl"></canvas>
+
     <!-- شاشة التحميل -->
     <div id="loading-overlay">
       <div class="spinner"></div>
       <div id="loading-text">⏳ جاري تحميل النموذج...</div>
     </div>
+
     <!-- ============ شريط علوي ============ -->
     <header class="topbar">
       <div class="topbar-left">
         <span class="topbar-title" id="app-title">🤚 محاكي إيماءات اليد</span>
       </div>
       <div class="topbar-right">
-        <button id="back-btn" type="button" class="topbar-btn">↩️ رجوع</button>
         <button id="settings-toggle" type="button" class="topbar-btn">⚙️ الإعدادات</button>
         <button id="lang-toggle" type="button" class="topbar-btn">🌐 English</button>
         <button id="screenshot" type="button" class="topbar-btn topbar-btn-primary">💾 حفظ الصورة</button>
       </div>
     </header>
+
     <!-- لوحة الإعدادات -->
     <div id="pane"></div>
+
     <!-- أزرار الحركات -->
+        <!-- أزرار الحركات -->
     <div class="poses">
       <!-- العمود الأيسر -->
       <div class="col-left">
@@ -42,7 +46,7 @@
         <button id="rock-on"        type="button">🤘 شارة الروك</button>
         <button id="peace"          type="button">✌️ علامة السلام</button>
         <button id="hang-loose"     type="button">🤙 شاكا</button>
-        <button id="fu"             type="button">✌️ إصبعان مرفوعان</button>
+        <button id="fu"             type="button">🖕 إصبع وسطى</button>
         <button id="vulcan-salute"  type="button">🖖 تحية فولكان</button>
         <button id="thumbs-up"      type="button">👍 ممتاز</button>
         <button id="thumbs-down"    type="button">👎 سيئ</button>
@@ -64,11 +68,13 @@
         <button id="finger-heart"   type="button">🫰 قلب</button>
       </div>
     </div>
+
     <!-- التذييل -->
     <footer>
       <span id="created-by">صُنع بواسطة</span>
       <a href="#" target="_blank">الأسطورة</a>
     </footer>
+
     
   </body>
 </html>
