@@ -768,14 +768,13 @@ document.getElementById('lang-toggle').addEventListener('click', () => {
 
 applyLanguage(currentLang)
 
+
+
 // ============================================
 // 🗣️ نظام النطق (عربي مصري + إنجليزي)
 // ============================================
 
-// ================================================================
-// 1️⃣ قاموس الكلمات العربية
-// ================================================================
-
+// الكلمات المصرية المقابلة لكل زر
 const poseSpeechAR = {
 
     'raised-hand':     'يد مرفوعة',
@@ -803,10 +802,7 @@ const poseSpeechAR = {
 
 };
 
-// ================================================================
-// 2️⃣ قاموس الكلمات الإنجليزية
-// ================================================================
-
+// الكلمات الإنجليزية المقابلة
 const poseSpeechEN = {
 
     'i-love-you':      'I love you',
@@ -833,404 +829,133 @@ const poseSpeechEN = {
 
 };
 
-
-// ================================================================
-// 3️⃣ المتغيرات العامة
-// ================================================================
-
 let soundEnabled = true;
-
 let egyptVoice = null;
-
 let englishVoice = null;
 
-let speechVoices = [];
-
-
-// ================================================================
-// 4️⃣ تحميل الأصوات المتاحة
-// ================================================================
-
+// ============ تحميل الأصوات ============
 function loadVoices() {
+  const voices = window.speechSynthesis.getVoices();
 
-    if (!('speechSynthesis' in window)) {
-        console.error('المتصفح لا يدعم نظام النطق');
-        return;
-    }
+  // صوت مصري، أو أي صوت عربي بديل
+  egyptVoice = voices.find(v => v.lang === 'ar-EG' || v.lang.startsWith('ar-EG'))
+            || voices.find(v => v.lang.startsWith('ar'))
+            || null;
 
-    speechVoices = window.speechSynthesis.getVoices();
+  // صوت إنجليزي
+  englishVoice = voices.find(v => v.lang === 'en-US' || v.lang.startsWith('en-US'))
+              || voices.find(v => v.lang.startsWith('en'))
+              || null;
 
-    // البحث عن أفضل صوت عربي متاح
-    egyptVoice =
-        speechVoices.find(v =>
-            v.lang.toLowerCase() === 'ar-eg'
-        ) ||
-        speechVoices.find(v =>
-            v.lang.toLowerCase().startsWith('ar')
-        ) ||
-        null;
+  if (egyptVoice) {
+    console.log('✅ صوت عربي:', egyptVoice.name, '|', egyptVoice.lang);
+  } else {
+    console.warn('⚠️ لا يوجد صوت عربي مثبت على الجهاز');
+  }
 
-
-    // البحث عن أفضل صوت إنجليزي متاح
-    englishVoice =
-        speechVoices.find(v =>
-            v.lang.toLowerCase() === 'en-us'
-        ) ||
-        speechVoices.find(v =>
-            v.lang.toLowerCase().startsWith('en')
-        ) ||
-        null;
-
-
-    // عرض معلومات الأصوات
-    console.log('================================');
-
-    console.log('MARO SPEECH SYSTEM');
-
-    console.log('عدد الأصوات:', speechVoices.length);
-
-    console.log(
-        'الصوت العربي:',
-        egyptVoice ? egyptVoice.name : 'غير متاح'
-    );
-
-    console.log(
-        'لغة الصوت العربي:',
-        egyptVoice ? egyptVoice.lang : 'غير متاحة'
-    );
-
-    console.log(
-        'الصوت الإنجليزي:',
-        englishVoice ? englishVoice.name : 'غير متاح'
-    );
-
-    console.log('================================');
-
+  if (englishVoice) {
+    console.log('✅ صوت إنجليزي:', englishVoice.name, '|', englishVoice.lang);
+  } else {
+    console.warn('⚠️ لا يوجد صوت إنجليزي مثبت');
+  }
 }
 
-
-// ================================================================
-// 5️⃣ تهيئة نظام تحميل الأصوات
-// ================================================================
-
-if ('speechSynthesis' in window) {
-
-    // التحميل الأولي
-    loadVoices();
-
-    // إعادة التحميل عند جاهزية الأصوات
-    window.speechSynthesis.addEventListener(
-        'voiceschanged',
-        loadVoices
-    );
-
+// Chrome يحمّل الأصوات بشكل غير متزامن
+if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+  speechSynthesis.onvoiceschanged = loadVoices;
 }
+loadVoices();
 
-
-// ================================================================
-// 6️⃣ دالة النطق الرئيسية
-// ================================================================
-
+// ============ دالة النطق ============
 function speak(text, lang) {
+  if (!soundEnabled || !text) return;
 
-    if (!soundEnabled || !text) return;
+  // إيقاف أي نطق سابق لتجنب التداخل
+  window.speechSynthesis.cancel();
 
-    if (!('speechSynthesis' in window)) {
-        console.error('النطق غير مدعوم');
-        return;
-    }
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 1.0;
+  utter.pitch = 1.0;
+  utter.volume = 1.0;
 
-    // التأكد من تحميل الأصوات
-    if (speechVoices.length === 0) {
-        loadVoices();
-    }
+  if (lang === 'en') {
+    utter.lang = 'en-US';
+    if (englishVoice) utter.voice = englishVoice;
+  } else {
+    utter.lang = 'ar-EG';
+    if (egyptVoice) utter.voice = egyptVoice;
+  }
 
-    // إيقاف النطق السابق
-    window.speechSynthesis.cancel();
+  utter.onerror = (e) => {
+    console.warn('فشل النطق:', e.error);
+  };
 
-    // إنشاء طلب النطق
-    const utter = new SpeechSynthesisUtterance(text);
-
-    // إعدادات الصوت
-    utter.rate = 0.85;
-
-    utter.pitch = 1.0;
-
-    utter.volume = 1.0;
-
-
-    // ------------------------------------------------
-    // 🇬🇧 النطق الإنجليزي
-    // ------------------------------------------------
-
-    if (lang === 'en') {
-
-        utter.lang = 'en-US';
-
-        if (englishVoice) {
-            utter.voice = englishVoice;
-        }
-
-    }
-
-
-    // ------------------------------------------------
-    // 🇪🇬 النطق العربي
-    // ------------------------------------------------
-
-    else {
-
-        if (egyptVoice) {
-
-            utter.voice = egyptVoice;
-
-            utter.lang = egyptVoice.lang;
-
-        } else {
-
-            // محاولة استخدام صوت عربي افتراضي
-            utter.lang = 'ar';
-
-            console.warn(
-                'لم يتم العثور على صوت عربي مثبت'
-            );
-
-        }
-
-    }
-
-
-    // ------------------------------------------------
-    // أحداث النطق
-    // ------------------------------------------------
-
-    utter.onstart = function () {
-
-        console.log(
-            'بدأ النطق:',
-            text,
-            '| اللغة:',
-            utter.lang
-        );
-
-    };
-
-
-    utter.onend = function () {
-
-        console.log('انتهى النطق بنجاح');
-
-    };
-
-
-    utter.onerror = function (event) {
-
-        console.error(
-            'خطأ في النطق:',
-            event.error
-        );
-
-    };
-
-
-    // تنفيذ النطق
-    window.speechSynthesis.speak(utter);
-
+  window.speechSynthesis.speak(utter);
 }
 
-
-// ================================================================
-// 7️⃣ اكتشاف لغة الموقع الحالية
-// ================================================================
-
+// ============ اكتشاف اللغة الحالية ============
 function isEnglishMode() {
-
-    const htmlLang =
-        document.documentElement.lang.toLowerCase();
-
-    return htmlLang.startsWith('en') ||
-           document.body.classList.contains('lang-en') ||
-           document.body.classList.contains('en');
-
+  // نتحقق من أكثر من مصدر لضمان الدقة
+  return document.documentElement.lang === 'en'
+      || document.body.classList.contains('lang-en')
+      || document.body.classList.contains('en')
+      || document.documentElement.dir === 'ltr';
 }
 
-
-// ================================================================
-// 8️⃣ معالجة الضغط على أزرار الإشارات
-// ================================================================
-
+// ============ معالجة الضغط على زر ============
 function handlePoseClick(e) {
+  const btn = e.currentTarget;
+  if (!btn || !btn.id) return;
 
-    const btn = e.currentTarget;
-
-    if (!btn || !btn.id) return;
-
-    const poseId = btn.id;
-
-    // تحديد اللغة الحالية
-    if (isEnglishMode()) {
-
-        const text = poseSpeechEN[poseId];
-
-        if (text) {
-            speak(text, 'en');
-        }
-
-    } else {
-
-        const text = poseSpeechAR[poseId];
-
-        if (text) {
-            speak(text, 'ar');
-        }
-
-    }
-
+  if (isEnglishMode()) {
+    speak(poseSpeechEN[btn.id], 'en');
+  } else {
+    speak(poseSpeechAR[btn.id], 'ar');
+  }
 }
 
-
-// ================================================================
-// 9️⃣ ربط أزرار الإشارات بالنظام الصوتي
-// ================================================================
-
+// ============ ربط الأزرار (مع منع التكرار) ============
 function bindPoseButtons() {
-
-    document.querySelectorAll('.poses button').forEach(btn => {
-
-        // منع إضافة مستمع مكرر
-        if (btn.dataset.maroSpeechBound === 'true') {
-            return;
-        }
-
-        btn.addEventListener(
-            'click',
-            handlePoseClick
-        );
-
-        btn.dataset.maroSpeechBound = 'true';
-
-    });
-
+  document.querySelectorAll('.poses button').forEach(btn => {
+    // إزالة المستمع القديم إن وُجد (لتجنب التكرار)
+    btn.removeEventListener('click', handlePoseClick);
+    btn.addEventListener('click', handlePoseClick);
+  });
 }
 
+// الربط الأولي
+bindPoseButtons();
 
-// ================================================================
-// 🔟 مراقبة التغييرات في أزرار الإشارات
-// ================================================================
+// ============ إعادة الربط تلقائياً عند تغيير DOM ============
+// (مفيد إذا كان تبديل اللغة يعيد بناء الأزرار)
+const poseObserver = new MutationObserver(() => {
+  bindPoseButtons();
+});
 
-function observePoseButtons() {
+document.addEventListener('DOMContentLoaded', () => {
+  const posesEl = document.querySelector('.poses');
+  if (posesEl) {
+    poseObserver.observe(posesEl, { childList: true, subtree: true });
+  }
+});
 
-    const posesEl = document.querySelector('.poses');
-
-    if (!posesEl) return;
-
-    if (window.maroPoseObserver) {
-        window.maroPoseObserver.disconnect();
-    }
-
-    window.maroPoseObserver = new MutationObserver(() => {
-
-        bindPoseButtons();
-
-    });
-
-    window.maroPoseObserver.observe(posesEl, {
-
-        childList: true,
-
-        subtree: true
-
-    });
-
+// لو الصفحة محمّلة بالفعل
+if (document.readyState !== 'loading') {
+  const posesEl = document.querySelector('.poses');
+  if (posesEl) {
+    poseObserver.observe(posesEl, { childList: true, subtree: true });
+  }
 }
 
+// ============ زر كتم الصوت ============
+document.getElementById('sound-toggle')?.addEventListener('click', (e) => {
+  soundEnabled = !soundEnabled;
+  if (!soundEnabled) window.speechSynthesis.cancel();
 
-// ================================================================
-// 1️⃣1️⃣ تشغيل النظام بعد تحميل الصفحة
-// ================================================================
-
-function initializeMaroSpeech() {
-
-    bindPoseButtons();
-
-    observePoseButtons();
-
-    loadVoices();
-
-    console.log(
-        'MARO Speech System Initialized'
-    );
-
-}
-
-
-// تشغيل النظام
-if (document.readyState === 'loading') {
-
-    document.addEventListener(
-        'DOMContentLoaded',
-        initializeMaroSpeech,
-        { once: true }
-    );
-
-} else {
-
-    initializeMaroSpeech();
-
-}
-
-
-// ================================================================
-// 1️⃣2️⃣ زر تشغيل وإيقاف الصوت
-// ================================================================
-
-document.getElementById('sound-toggle')?.addEventListener(
-    'click',
-    function () {
-
-        soundEnabled = !soundEnabled;
-
-        // إيقاف الصوت عند الكتم
-        if (!soundEnabled) {
-
-            window.speechSynthesis.cancel();
-
-        }
-
-        // تحديث نص الزر
-        this.textContent = isEnglishMode()
-
-            ? (soundEnabled ? '🔊 Sound' : '🔇 Muted')
-
-            : (soundEnabled ? '🔊 الصوت' : '🔇 صامت');
-
-    }
-);
-
-
-// ================================================================
-// 1️⃣3️⃣ اختبار النطق العربي
-// ================================================================
-
-function testArabicSpeech() {
-
-    speak(
-        'مرحبا بك في مشروع مارو القفاز الذكي للغة الإشارة',
-        'ar'
-    );
-
-}
-
-
-// ================================================================
-// 1️⃣4️⃣ اختبار النطق الإنجليزي
-// ================================================================
-
-function testEnglishSpeech() {
-
-    speak(
-        'Welcome to MARO Smart Sign Glove',
-        'en'
-    );
-
-}
+  // دعم اللغتين في نص الزر
+  if (isEnglishMode()) {
+    e.target.textContent = soundEnabled ? '🔊 Sound' : '🔇 Muted';
+  } else {
+    e.target.textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
+  }
+});
