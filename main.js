@@ -769,11 +769,11 @@ document.getElementById('lang-toggle').addEventListener('click', () => {
 applyLanguage(currentLang)
 
 // ============================================
-// 🗣️ نظام النطق المصري (Web Speech API)
+// 🗣️ نظام النطق (عربي مصري + إنجليزي)
 // ============================================
 
 // الكلمات المصرية المقابلة لكل زر
-const poseSpeech = {
+const poseSpeechAR = {
   'i-love-you':     'بحبك',
   'peace':          'سلام',
   'thumbs-up':      'جامد',
@@ -797,21 +797,59 @@ const poseSpeech = {
   'finger-heart':   'قلب',
 };
 
+// الكلمات الإنجليزية المقابلة
+const poseSpeechEN = {
+  'i-love-you':     'I love you',
+  'peace':          'peace',
+  'thumbs-up':      'thumbs up',
+  'thumbs-down':    'thumbs down',
+  'fist':           'fist',
+  'open-palm':      'open palm',
+  'rock-on':        'rock on',
+  'ok-sign':        'okay',
+  'pointing':       'pointing',
+  'raised-hand':    'raised hand',
+  'raised-finger':  'raised finger',
+  'hang-loose':     'hang loose',
+  'fu':             'two fingers',
+  'vulcan-salute':  'vulcan salute',
+  'call-me':        'call me',
+  'three-fingers':  'three',
+  'crossed-fingers':'crossed fingers',
+  'pinch':          'pinch',
+  'point-up':       'point up',
+  'italian':        'italian',
+  'finger-heart':   'finger heart',
+};
+
 let soundEnabled = true;
 let egyptVoice = null;
+let englishVoice = null;
 
-// تحميل الأصوات (يجب الانتظار لأن getVoices قد تكون فارغة في البداية)
+// ============ تحميل الأصوات ============
 function loadVoices() {
   const voices = window.speechSynthesis.getVoices();
-  egyptVoice = voices.find(v => v.lang === 'ar-EG' || v.lang.startsWith('ar-EG')) || null;
+
+  // صوت مصري، أو أي صوت عربي بديل
+  egyptVoice = voices.find(v => v.lang === 'ar-EG' || v.lang.startsWith('ar-EG'))
+            || voices.find(v => v.lang.startsWith('ar'))
+            || null;
+
+  // صوت إنجليزي
+  englishVoice = voices.find(v => v.lang === 'en-US' || v.lang.startsWith('en-US'))
+              || voices.find(v => v.lang.startsWith('en'))
+              || null;
 
   if (egyptVoice) {
-    console.log('✅ تم العثور على صوت مصري:', egyptVoice.name);
+    console.log('✅ صوت عربي:', egyptVoice.name, '|', egyptVoice.lang);
   } else {
-    console.warn('⚠️ لا يوجد صوت ar-EG مثبت. سيتم استخدام أي صوت عربي متاح.');
-    // بديل: أي صوت عربي
-    egyptVoice = voices.find(v => v.lang.startsWith('ar')) || null;
-    if (egyptVoice) console.log('ℹ️ سيتم استخدام:', egyptVoice.name);
+    console.warn('⚠️ لا يوجد صوت عربي مثبت على الجهاز');
+  }
+
+  if (englishVoice) {
+    console.log('✅ صوت إنجليزي:', englishVoice.name, '|', englishVoice.lang);
+  } else {
+    console.warn('⚠️ لا يوجد صوت إنجليزي مثبت');
   }
 }
 
@@ -821,19 +859,25 @@ if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !=
 }
 loadVoices();
 
-function speakEgyptian(text) {
+// ============ دالة النطق ============
+function speak(text, lang) {
   if (!soundEnabled || !text) return;
 
   // إيقاف أي نطق سابق لتجنب التداخل
   window.speechSynthesis.cancel();
 
   const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = 'ar-EG';
   utter.rate = 1.0;
   utter.pitch = 1.0;
   utter.volume = 1.0;
 
-  if (egyptVoice) utter.voice = egyptVoice;
+  if (lang === 'en') {
+    utter.lang = 'en-US';
+    if (englishVoice) utter.voice = englishVoice;
+  } else {
+    utter.lang = 'ar-EG';
+    if (egyptVoice) utter.voice = egyptVoice;
+  }
 
   utter.onerror = (e) => {
     console.warn('فشل النطق:', e.error);
@@ -842,14 +886,69 @@ function speakEgyptian(text) {
   window.speechSynthesis.speak(utter);
 }
 
-// ربط الأزرار
-document.querySelectorAll('.poses button').forEach(btn => {
-  btn.addEventListener('click', () => speakEgyptian(poseSpeech[btn.id]));
+// ============ اكتشاف اللغة الحالية ============
+function isEnglishMode() {
+  // نتحقق من أكثر من مصدر لضمان الدقة
+  return document.documentElement.lang === 'en'
+      || document.body.classList.contains('lang-en')
+      || document.body.classList.contains('en')
+      || document.documentElement.dir === 'ltr';
+}
+
+// ============ معالجة الضغط على زر ============
+function handlePoseClick(e) {
+  const btn = e.currentTarget;
+  if (!btn || !btn.id) return;
+
+  if (isEnglishMode()) {
+    speak(poseSpeechEN[btn.id], 'en');
+  } else {
+    speak(poseSpeechAR[btn.id], 'ar');
+  }
+}
+
+// ============ ربط الأزرار (مع منع التكرار) ============
+function bindPoseButtons() {
+  document.querySelectorAll('.poses button').forEach(btn => {
+    // إزالة المستمع القديم إن وُجد (لتجنب التكرار)
+    btn.removeEventListener('click', handlePoseClick);
+    btn.addEventListener('click', handlePoseClick);
+  });
+}
+
+// الربط الأولي
+bindPoseButtons();
+
+// ============ إعادة الربط تلقائياً عند تغيير DOM ============
+// (مفيد إذا كان تبديل اللغة يعيد بناء الأزرار)
+const poseObserver = new MutationObserver(() => {
+  bindPoseButtons();
 });
 
-// زر كتم الصوت
+document.addEventListener('DOMContentLoaded', () => {
+  const posesEl = document.querySelector('.poses');
+  if (posesEl) {
+    poseObserver.observe(posesEl, { childList: true, subtree: true });
+  }
+});
+
+// لو الصفحة محمّلة بالفعل
+if (document.readyState !== 'loading') {
+  const posesEl = document.querySelector('.poses');
+  if (posesEl) {
+    poseObserver.observe(posesEl, { childList: true, subtree: true });
+  }
+}
+
+// ============ زر كتم الصوت ============
 document.getElementById('sound-toggle')?.addEventListener('click', (e) => {
   soundEnabled = !soundEnabled;
   if (!soundEnabled) window.speechSynthesis.cancel();
-  e.target.textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
+
+  // دعم اللغتين في نص الزر
+  if (isEnglishMode()) {
+    e.target.textContent = soundEnabled ? '🔊 Sound' : '🔇 Muted';
+  } else {
+    e.target.textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
+  }
 });
