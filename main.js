@@ -875,7 +875,7 @@ function speak(text, lang) {
     utter.lang = 'en-US';
     if (englishVoice) utter.voice = englishVoice;
   } else {
-    utter.lang = 'ar-EG';
+    utter.lang = 'ar';
     if (egyptVoice) utter.voice = egyptVoice;
   }
 
