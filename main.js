@@ -767,3 +767,84 @@ document.getElementById('lang-toggle').addEventListener('click', () => {
 })
 
 applyLanguage(currentLang)
+
+
+// ============================================
+// 🔊 نظام الأصوات (Web Audio API)
+// ============================================
+
+let audioCtx = null;
+
+function getAudioContext() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  return audioCtx;
+}
+
+// نغمة محددة لكل زر
+const poseTones = {
+  'i-love-you':     { notes: [523, 659, 784], dur: 0.15 }, // C-E-G (حب)
+  'peace':          { notes: [440, 554],      dur: 0.2  }, // A-C# (سلام)
+  'thumbs-up':      { notes: [523, 784],      dur: 0.15 }, // C-G (إيجابي)
+  'thumbs-down':    { notes: [392, 262],      dur: 0.2  }, // G-C (سلبي)
+  'fist':           { notes: [220],           dur: 0.15 }, // A منخفض
+  'open-palm':      { notes: [440, 554, 659], dur: 0.12 },
+  'rock-on':        { notes: [330, 440, 554], dur: 0.12 },
+  'ok-sign':        { notes: [659, 784],      dur: 0.15 },
+  'pointing':       { notes: [660],           dur: 0.1  },
+  'raised-hand':    { notes: [523, 659],      dur: 0.15 },
+  'raised-finger':  { notes: [784],           dur: 0.15 },
+  'hang-loose':     { notes: [440, 523],      dur: 0.15 },
+  'fu':             { notes: [392],           dur: 0.2  },
+  'vulcan-salute':  { notes: [523, 622, 784], dur: 0.12 },
+  'call-me':        { notes: [880, 660],      dur: 0.15 },
+  'three-fingers':  { notes: [523, 659, 784], dur: 0.1  },
+  'crossed-fingers':{ notes: [440, 660],      dur: 0.15 },
+  'pinch':          { notes: [1046],          dur: 0.08 },
+  'point-up':       { notes: [880],           dur: 0.12 },
+  'italian':        { notes: [523, 659, 523], dur: 0.1  },
+  'finger-heart':   { notes: [784, 1046],     dur: 0.12 },
+};
+
+let soundEnabled = true;
+
+function playTone(id) {
+  if (!soundEnabled) return;
+
+  const config = poseTones[id];
+  if (!config) return;
+
+  const ctx = getAudioContext();
+  if (ctx.state === 'suspended') ctx.resume();
+
+  config.notes.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'sine';  // جرّب: 'sine' | 'square' | 'triangle' | 'sawtooth'
+    osc.frequency.value = freq;
+
+    const start = ctx.currentTime + i * config.dur;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.3, start + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + config.dur);
+
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + config.dur);
+  });
+}
+
+// ربط الأزرار
+document.querySelectorAll('.poses button').forEach(btn => {
+  btn.addEventListener('click', () => playTone(btn.id));
+});
+
+// ============================================
+// 🔇 زر كتم/تشغيل الصوت
+// ============================================
+document.getElementById('sound-toggle')?.addEventListener('click', (e) => {
+  soundEnabled = !soundEnabled;
+  e.target.textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
+});
