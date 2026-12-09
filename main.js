@@ -778,30 +778,30 @@ applyLanguage(currentLang)
 
 const poseSpeechAR = {
 
-    'i-love-you':      'بحبك',
-    'peace':           'سلام',
-    'thumbs-up':       'جامد',
-    'thumbs-down':     'وحش',
+    'raised-hand':     'يد مرفوعة',
+    'raised-finger':   'إصبع مرفوع',
+    'rock-on':         'شارة الروك',
+    'peace':           'علامة السلام',
+    'hang-loose':      'شاكا',
+    'fu':              'إصبعان مرفوعان',
+    'vulcan-salute':   'تحية فولكان',
+    'thumbs-up':       'ممتاز',
+    'thumbs-down':     'سيئ',
+    'ok-sign':         'حسنا',
+
+    'pointing':        'إشارة',
     'fist':            'قبضة',
     'open-palm':       'كف مفتوح',
-    'rock-on':         'روك أون',
-    'ok-sign':         'تمام',
-    'pointing':        'إشارة',
-    'raised-hand':     'إيد مرفوعة',
-    'raised-finger':   'صبع مرفوع',
-    'hang-loose':      'شاكا',
-    'fu':              'صبعين',
-    'vulcan-salute':   'تحية فولكان',
-    'call-me':         'كلمني',
-    'three-fingers':   'تلاتة',
-    'crossed-fingers': 'حظ سعيد',
-    'pinch':            'قرصة',
-    'point-up':        'فوق',
-    'italian':         'إيطالي',
+    'call-me':         'اتصل بي',
+    'three-fingers':   'ثلاثة',
+    'i-love-you':      'أحبك',
+    'crossed-fingers': 'متقاطعة',
+    'pinch':           'قرصة',
+    'point-up':        'للأعلى',
+    'italian':         'إيطالية',
     'finger-heart':    'قلب'
 
 };
-
 
 // ================================================================
 // 2️⃣ قاموس الكلمات الإنجليزية
