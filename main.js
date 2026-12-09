@@ -768,83 +768,88 @@ document.getElementById('lang-toggle').addEventListener('click', () => {
 
 applyLanguage(currentLang)
 
-
 // ============================================
-// 🔊 نظام الأصوات (Web Audio API)
+// 🗣️ نظام النطق المصري (Web Speech API)
 // ============================================
 
-let audioCtx = null;
-
-function getAudioContext() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  return audioCtx;
-}
-
-// نغمة محددة لكل زر
-const poseTones = {
-  'i-love-you':     { notes: [523, 659, 784], dur: 0.15 }, // C-E-G (حب)
-  'peace':          { notes: [440, 554],      dur: 0.2  }, // A-C# (سلام)
-  'thumbs-up':      { notes: [523, 784],      dur: 0.15 }, // C-G (إيجابي)
-  'thumbs-down':    { notes: [392, 262],      dur: 0.2  }, // G-C (سلبي)
-  'fist':           { notes: [220],           dur: 0.15 }, // A منخفض
-  'open-palm':      { notes: [440, 554, 659], dur: 0.12 },
-  'rock-on':        { notes: [330, 440, 554], dur: 0.12 },
-  'ok-sign':        { notes: [659, 784],      dur: 0.15 },
-  'pointing':       { notes: [660],           dur: 0.1  },
-  'raised-hand':    { notes: [523, 659],      dur: 0.15 },
-  'raised-finger':  { notes: [784],           dur: 0.15 },
-  'hang-loose':     { notes: [440, 523],      dur: 0.15 },
-  'fu':             { notes: [392],           dur: 0.2  },
-  'vulcan-salute':  { notes: [523, 622, 784], dur: 0.12 },
-  'call-me':        { notes: [880, 660],      dur: 0.15 },
-  'three-fingers':  { notes: [523, 659, 784], dur: 0.1  },
-  'crossed-fingers':{ notes: [440, 660],      dur: 0.15 },
-  'pinch':          { notes: [1046],          dur: 0.08 },
-  'point-up':       { notes: [880],           dur: 0.12 },
-  'italian':        { notes: [523, 659, 523], dur: 0.1  },
-  'finger-heart':   { notes: [784, 1046],     dur: 0.12 },
+// الكلمات المصرية المقابلة لكل زر
+const poseSpeech = {
+  'i-love-you':     'بحبك',
+  'peace':          'سلام',
+  'thumbs-up':      'جامد',
+  'thumbs-down':    'وحش',
+  'fist':           'قبضة',
+  'open-palm':      'كف مفتوح',
+  'rock-on':        'روك أون',
+  'ok-sign':        'تمام',
+  'pointing':       'إشارة',
+  'raised-hand':    'إيد مرفوعة',
+  'raised-finger':  'صبع مرفوع',
+  'hang-loose':     'شاكا',
+  'fu':             'صبعين',
+  'vulcan-salute':  'تحية فولكان',
+  'call-me':        'كلمني',
+  'three-fingers':  'تلاتة',
+  'crossed-fingers':'حظ سعيد',
+  'pinch':          'قرصة',
+  'point-up':       'فوق',
+  'italian':        'إيطالي',
+  'finger-heart':   'قلب',
 };
 
 let soundEnabled = true;
+let egyptVoice = null;
 
-function playTone(id) {
-  if (!soundEnabled) return;
+// تحميل الأصوات (يجب الانتظار لأن getVoices قد تكون فارغة في البداية)
+function loadVoices() {
+  const voices = window.speechSynthesis.getVoices();
+  egyptVoice = voices.find(v => v.lang === 'ar-EG' || v.lang.startsWith('ar-EG')) || null;
 
-  const config = poseTones[id];
-  if (!config) return;
+  if (egyptVoice) {
+    console.log('✅ تم العثور على صوت مصري:', egyptVoice.name);
+  } else {
+    console.warn('⚠️ لا يوجد صوت ar-EG مثبت. سيتم استخدام أي صوت عربي متاح.');
+    // بديل: أي صوت عربي
+    egyptVoice = voices.find(v => v.lang.startsWith('ar')) || null;
+    if (egyptVoice) console.log('ℹ️ سيتم استخدام:', egyptVoice.name);
+  }
+}
 
-  const ctx = getAudioContext();
-  if (ctx.state === 'suspended') ctx.resume();
+// Chrome يحمّل الأصوات بشكل غير متزامن
+if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+loadVoices();
 
-  config.notes.forEach((freq, i) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+function speakEgyptian(text) {
+  if (!soundEnabled || !text) return;
 
-    osc.type = 'sine';  // جرّب: 'sine' | 'square' | 'triangle' | 'sawtooth'
-    osc.frequency.value = freq;
+  // إيقاف أي نطق سابق لتجنب التداخل
+  window.speechSynthesis.cancel();
 
-    const start = ctx.currentTime + i * config.dur;
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(0.3, start + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + config.dur);
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'ar-EG';
+  utter.rate = 1.0;
+  utter.pitch = 1.0;
+  utter.volume = 1.0;
 
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(start);
-    osc.stop(start + config.dur);
-  });
+  if (egyptVoice) utter.voice = egyptVoice;
+
+  utter.onerror = (e) => {
+    console.warn('فشل النطق:', e.error);
+  };
+
+  window.speechSynthesis.speak(utter);
 }
 
 // ربط الأزرار
 document.querySelectorAll('.poses button').forEach(btn => {
-  btn.addEventListener('click', () => playTone(btn.id));
+  btn.addEventListener('click', () => speakEgyptian(poseSpeech[btn.id]));
 });
 
-// ============================================
-// 🔇 زر كتم/تشغيل الصوت
-// ============================================
+// زر كتم الصوت
 document.getElementById('sound-toggle')?.addEventListener('click', (e) => {
   soundEnabled = !soundEnabled;
+  if (!soundEnabled) window.speechSynthesis.cancel();
   e.target.textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
 });
